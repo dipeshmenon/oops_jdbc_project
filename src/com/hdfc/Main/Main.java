@@ -10,6 +10,7 @@ import com.hdfc.Exceptions.InvalidAccountException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -97,7 +98,7 @@ import java.util.concurrent.Future;
                 System.out.println("4. View Account Details");
                 System.out.println("5. View Transaction History");
                 System.out.println("6. Simulate Concurrent Transfers");
-                System.out.println("7. Demo Mode (Complete Flow)");
+                System.out.println("7. Demo Mode");
                 System.out.println("8. Exit");
                 System.out.print("Select an option: ");
 
@@ -109,7 +110,7 @@ import java.util.concurrent.Future;
                     case 3 -> performTransaction();
                     case 4 -> viewAccountDetails();
                     case 5 -> viewTransactionHistory();
-                    case 6 -> simulateConcurrentTransfers();
+                  //  case 6 -> simulateConcurrentTransfers();
                     case 7 -> runDemoMode();
                     case 8 -> {
                         System.out.println("Thank you");
@@ -128,14 +129,21 @@ import java.util.concurrent.Future;
             String name = scanner.nextLine();
             System.out.print("Enter Email: ");
             String email = scanner.nextLine();
-            System.out.print("Enter Phone: ");
-            int phone = scanner.nextInt();
             System.out.print("Enter password: ");
             String password = scanner.nextLine();
-            System.out.print("Enter DOB (yyyy-mm-dd): ");
-            LocalDate dob = LocalDate.parse(scanner.nextLine());
+            System.out.print("Enter DOB: ");
+            String dob = scanner.nextLine();
+            System.out.print("Enter Phone: ");
+            int phone = scanner.nextInt();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate date = null;
+            try {
+                date = LocalDate.parse(dob, formatter);
+            } catch (java.time.format.DateTimeParseException e) {
+                System.err.println("Error: Invalid date format. Please use YYYY-MM-DD.");
+            }
 
-            Customer customer = new Customer(name, email, password, dob, phone, id);
+            Customer customer = new Customer(name, email, password, date, phone, id);
             customers.put(id, customer);
             System.out.println("Customer registered");
         }
@@ -257,52 +265,6 @@ import java.util.concurrent.Future;
                     .forEach(t -> System.out.println(t.getType() + " - ₹" + t.getAmount() + " at " + t.getTimestamp()));
         }
 
-
-        private static void simulateConcurrentTransfers() {
-            System.out.print("Enter customer ID: ");
-            String id = scanner.nextLine();
-            System.out.print("Enter source account: ");
-            String from = scanner.nextLine();
-            System.out.print("Enter destination account: ");
-            String to = scanner.nextLine();
-            System.out.print("Enter amount to transfer: ");
-            BigDecimal amount = scanner.nextBigDecimal();
-            scanner.nextLine();
-
-            ExecutorService executor = Executors.newFixedThreadPool(3);
-            List<Callable<Boolean>> tasks = new ArrayList<>();
-
-            for (int i = 0; i < 3; i++) {
-                tasks.add(() -> {
-                    try {
-                        Account fromAcc = accounts.get(from);
-                        Account toAcc = accounts.get(to);
-                        if (fromAcc == null || toAcc == null) throw new InvalidAccountException("Account not found");
-
-                        fromAcc.withdraw(amount);
-                        toAcc.deposit(amount);
-                        transactions.add(new Transaction(id, amount,from, LocalDateTime.now(),TransactionType.TRANSFER));
-                        return true;
-                    } catch (Exception e) {
-                        System.out.println("Transfer failed: " + e.getMessage());
-                        return false;
-                    }
-                });
-            }
-
-            try {
-                List<Future<Boolean>> results = executor.invokeAll(tasks);
-                for (Future<Boolean> result : results) {
-                    if (result.get()) System.out.println("Transfer successful.");
-                }
-            } catch (Exception e) {
-                System.out.println("Error: " + e.getMessage());
-            } finally {
-                executor.shutdown();
-            }
-        }
-
-
         private static void runDemoMode() {
             System.out.println("--Demo Mode--");
 
@@ -318,7 +280,7 @@ import java.util.concurrent.Future;
             Account acc2 = new CurrentAccount("CUR001", cust2.getCustomerId(), AccountType.CURRENT,new BigDecimal("2000"));
             accounts.put("SAV001", acc1);
             accounts.put("CUR001", acc2);
-            System.out.println("✓ Accounts created successfully");
+            System.out.println("Accounts created successfully");
 
 
             acc1.deposit(new BigDecimal("1000"));
