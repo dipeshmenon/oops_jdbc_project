@@ -336,7 +336,7 @@ import java.util.concurrent.Future;
             transactions.add(new Transaction(id1, new BigDecimal("1000"),"SAV001" ,LocalDateTime.now(),TransactionType.DEPOSIT));
             transactions.add(new Transaction(id2,new BigDecimal("800"),"SAV001", LocalDateTime.now(),TransactionType.TRANSFER ));
 
-            System.out.println("✓ Deposit, Withdrawal & Transfer successful");
+            System.out.println("Demo successful.");
 
 
             System.out.println("Account details:");
